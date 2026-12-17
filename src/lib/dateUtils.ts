@@ -126,6 +126,7 @@ function parseTimeComponents(text: string): { hours: number; minutes: number } |
     ampm = match[3]?.toLowerCase();
   }
 
+  if (minutes > 59 || (ampm ? hours < 1 || hours > 12 : hours > 23)) return null;
   if (ampm === "pm" && hours < 12) hours += 12;
   if (ampm === "am" && hours === 12) hours = 0;
 
@@ -148,6 +149,7 @@ export function extractTimeString(text: string): string | undefined {
                     text.match(/\b(?:before|at|by|until|till)?\s*(\d{1,2}\s*(?:am|pm))\b/i);
   if (timeMatch) {
     const clean = timeMatch[1].trim().replace(/\./, ":");
+    if (!parseTimeComponents(clean)) return undefined;
     // Standardize AM/PM casing
     return clean.replace(/([ap]m)/i, (_, s) => " " + s.toUpperCase()).replace(/\s+/, " ").trim();
   }
